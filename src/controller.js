@@ -51,6 +51,7 @@ export class GameController {
     ui.retryButton.addEventListener('click', () => actions.retry(), options);
     ui.modeMouse.addEventListener('click', () => this.chooseMode('mouse'), options);
     ui.modeButtons.addEventListener('click', () => this.chooseMode('buttons'), options);
+    ui.modeJoystick.addEventListener('click', () => this.chooseMode('joystick'), options);
     ui.overviewToggle.addEventListener('click', () => layout.setOverview(!layout.overview), options);
     ui.soundToggle.addEventListener('click', () => {
       if (actions.isPlaying) return;

@@ -10,6 +10,7 @@ import { StepInput } from './step-input.js';
 import { InputModes } from './input/input-modes.js';
 import { MouseControls } from './input/mouse-controls.js';
 import { StepControls } from './input/step-controls.js';
+import { JoystickControls } from './input/joystick-controls.js';
 import { ResponsiveLayout } from './responsive-layout.js';
 import { SoundFeedback } from './sound-feedback.js';
 import { BrowserLifecycle } from './browser-lifecycle.js';
@@ -25,13 +26,16 @@ function boot() {
   const sounds = new SoundBank();
   const canPlay = () => actions.isPlaying;
   const controls = new InputModes({
-    initialMode: matchMedia('(pointer: coarse)').matches ? 'buttons' : 'mouse',
+    initialMode: matchMedia('(pointer: coarse)').matches ? 'joystick' : 'mouse',
     strategies: new Map([
       ['mouse', new MouseControls({ target: ui.board, canPlay,
         coordinates: (x, y) => view.toWorld(x, y),
         onMove: (point) => actions.moveTo(point), onLeave: () => actions.fail('leave') })],
       ['buttons', new StepControls({ buttons: ui.directionButtons, keyTarget: window,
         repeater: new StepInput(), clock, canPlay, onStep: (direction) => actions.step(direction) })],
+      ['joystick', new JoystickControls({ target: ui.joystick, clock, canPlay,
+        readBounds: () => ui.joystickBounds(), onStick: (stick) => ui.renderJoystick(stick),
+        onMove: (offset) => actions.moveBy(offset) })],
     ]),
   });
   const layout = new ResponsiveLayout({

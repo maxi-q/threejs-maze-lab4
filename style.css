@@ -74,8 +74,17 @@ h1 { margin: 1px 0 0; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.1; fon
 [data-direction="right"] { grid-area: 2 / 3; }
 [data-direction="down"] { grid-area: 3 / 2; }
 .pad-center { grid-area: 2 / 2; display: grid; place-items: center; font-size: 10px; color: #63748b; }
-.board[data-mode="buttons"] *, .board[data-mode="buttons"] { cursor: default; }
-.board[data-mode="buttons"] .start-trigger { display: none; }
+.joystick { --stick-x: 0px; --stick-y: 0px; position: relative; flex: 0 0 152px; width: 152px; height: 152px; border: 1px solid #c8d4e4; border-radius: 50%; background: radial-gradient(circle, #f8fbff 35%, #e6edf7); box-shadow: inset 0 2px 8px #26354a0c; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.joystick[aria-disabled="true"] { opacity: .48; cursor: default; }
+.joystick[data-active="true"] { border-color: #2376df; cursor: grabbing; }
+.joystick-axis { position: absolute; background: #c8d4e4; pointer-events: none; }
+.joystick-axis-x { top: calc(50% - .5px); left: 18px; right: 18px; height: 1px; }
+.joystick-axis-y { left: calc(50% - .5px); top: 18px; bottom: 18px; width: 1px; }
+.joystick-thumb { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; border: 1px solid #fff9; border-radius: 50%; background: #2376df; box-shadow: 0 5px 12px #164c9430; transform: translate(calc(-50% + var(--stick-x)), calc(-50% + var(--stick-y))); pointer-events: none; }
+.joystick-thumb::after { content: ""; position: absolute; inset: 20px; border: 2px solid #ffffff80; border-radius: 50%; }
+.joystick[data-active="false"] .joystick-thumb { transition: transform .12s ease-out; }
+.board:not([data-mode="mouse"]) *, .board:not([data-mode="mouse"]) { cursor: default; }
+.board:not([data-mode="mouse"]) .start-trigger { display: none; }
 @media (max-width: 760px) {
   .game { gap: 14px; padding: 18px 14px 16px; }
   .header { gap: 12px; }

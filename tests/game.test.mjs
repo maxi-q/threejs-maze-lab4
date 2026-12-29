@@ -88,6 +88,17 @@ test('invalid step vectors cannot make a partial or diagonal move',()=>{
   for(const direction of [{x:.5,y:.5},{x:2,y:0},{x:0,y:0},{x:NaN,y:1},{x:Infinity,y:0}])actions.step(direction);
   assert.deepEqual(session.position,maze.start);assert.equal(session.state,'playing');
 });
+test('continuous joystick offsets follow the safe route through the shared model',()=>{
+  const session=new GameSession(maze),actions=new GameActions(session);actions.start();
+  for(let i=1;i<route.length;i++)for(let n=0;n<8;n++)actions.moveBy({x:(route[i].x-route[i-1].x)/8,y:(route[i].y-route[i-1].y)/8});
+  assert.equal(session.state,'won');assert.ok(maze.atFinish(session.position));
+});
+test('relative movement ignores invalid or inactive input and still fails against walls',()=>{
+  const session=new GameSession(maze),actions=new GameActions(session);actions.moveBy({x:1,y:0});assert.deepEqual(session.position,maze.start);
+  actions.start();for(const offset of [null,{x:NaN,y:0},{x:0,y:Infinity}])actions.moveBy(offset);
+  assert.deepEqual(session.position,maze.start);actions.moveBy({x:-CELL*3,y:0});assert.equal(session.state,'failed');
+  const stopped={...session.position};actions.moveBy({x:1,y:0});assert.deepEqual(session.position,stopped);
+});
 function camera(width,height,compact,overview,position=maze.start){
   const v=Object.assign(Object.create(GameView.prototype),{maze,screenWidth:width,screenHeight:height,compact,overview,position,camera:{position:{},updateProjectionMatrix(){}}});
   v.frameCamera();v.renderer={domElement:{getBoundingClientRect:()=>({left:11,top:21,width,height})}};return v;

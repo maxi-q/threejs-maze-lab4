@@ -38,7 +38,8 @@
       <div class="control-bar">
         <div class="mode-switch" role="group" aria-label="Способ управления">
           <button type="button" id="mode-mouse" aria-pressed="true">Мышь</button>
-          <button type="button" id="mode-buttons" aria-pressed="false">Клавиши и кнопки</button>
+          <button type="button" id="mode-buttons" aria-pressed="false">Клавиши</button>
+          <button type="button" id="mode-joystick" aria-pressed="false">Джойстик</button>
         </div>
         <button type="button" id="overview-toggle" class="overview-button" aria-pressed="false" hidden>Вся карта</button>
       </div>
@@ -72,14 +73,19 @@
       <section id="direction-panel" class="direction-panel" aria-label="Управление кругом" hidden>
         <div class="start-panel">
           <button type="button" id="start-button" class="start-button">Начать</button>
-          <p>Один тап — одна клетка.<br>Удерживайте для движения.</p>
+          <p id="control-help">Один тап — одна клетка. Удерживайте для движения.</p>
         </div>
-        <div class="direction-pad" aria-label="Направления">
+        <div id="direction-pad" class="direction-pad" aria-label="Направления">
           <button type="button" data-direction="up" aria-label="Вверх">↑</button>
           <button type="button" data-direction="left" aria-label="Влево">←</button>
           <span class="pad-center" aria-hidden="true">WASD</span>
           <button type="button" data-direction="right" aria-label="Вправо">→</button>
           <button type="button" data-direction="down" aria-label="Вниз">↓</button>
+        </div>
+        <div id="joystick" class="joystick" role="group" aria-label="Экранный джойстик" aria-describedby="control-help" aria-disabled="true" data-active="false" hidden>
+          <span class="joystick-axis joystick-axis-x" aria-hidden="true"></span>
+          <span class="joystick-axis joystick-axis-y" aria-hidden="true"></span>
+          <span id="joystick-thumb" class="joystick-thumb" aria-hidden="true"></span>
         </div>
       </section>
       <footer class="footer">

@@ -1,6 +1,6 @@
 // Чистый расчёт раскладки можно проверить без окна и графического контекста.
 export function calculateLayout({ areaWidth, areaHeight, mazeWidth, mazeHeight, mode, viewport }) {
-  const compact = mode === 'buttons' && (viewport.width < 760 || viewport.height < 520 || viewport.coarse);
+  const compact = mode !== 'mouse' && (viewport.width < 760 || viewport.height < 520 || viewport.coarse);
   const scale = Math.min(areaWidth / mazeWidth, areaHeight / mazeHeight);
   return { compact, width: Math.max(1, compact ? areaWidth : Math.floor(mazeWidth * scale)),
     height: Math.max(1, compact ? areaHeight : Math.floor(mazeHeight * scale)) };

@@ -4,6 +4,7 @@ import { setMaxListeners } from 'node:events';
 import { InputModes } from '../src/input/input-modes.js';
 import { MouseControls } from '../src/input/mouse-controls.js';
 import { StepControls } from '../src/input/step-controls.js';
+import { JoystickControls } from '../src/input/joystick-controls.js';
 import { StepInput } from '../src/step-input.js';
 import { EventBus } from '../src/event-bus.js';
 import { SoundFeedback } from '../src/sound-feedback.js';
@@ -41,7 +42,9 @@ function inputFixture() {
   const repeater = new StepInput();
   const buttons = new StepControls({ buttons: [button], keyTarget: keys, repeater,
     clock: () => time, canPlay: () => playing, onStep: p => steps.push(p) });
-  return { target, keys, button, mouse, buttons, repeater, moves, steps, leaves,
+  const joystick = new JoystickControls({ target: button, readBounds: () => ({left:0,top:0,width:100,height:100,travel:40}),
+    clock: () => time, canPlay: () => playing, onMove: p => moves.push(p), onStick: () => {} });
+  return { target, keys, button, mouse, buttons, joystick, repeater, moves, steps, leaves,
     setTime: value => time = value, setPlaying: value => playing = value };
 }
 
@@ -59,7 +62,7 @@ test('Strategy: only the selected input handles events; repeated switching does 
   modes.destroy(); send(f.target, 'pointermove', { pointerType: 'mouse', clientX: 2, clientY: 2 }); assert.equal(f.moves.length, 1);
 });
 
-for (const name of ['mouse', 'buttons']) test('LSP: common lifecycle contract for ' + name, () => {
+for (const name of ['mouse', 'buttons', 'joystick']) test('LSP: common lifecycle contract for ' + name, () => {
   const f = inputFixture(), input = f[name];
   for (const method of ['activate', 'deactivate', 'reset', 'update']) assert.equal(typeof input[method], 'function');
   input.activate(); input.activate(); input.reset(); input.reset(); input.update(1000); input.deactivate(); input.deactivate(); input.update(2000);
@@ -131,6 +134,7 @@ test('layout calculation is independent of browser globals and preserves desktop
   const phone = calculateLayout({ ...base, areaWidth:366,areaHeight:400,mode:'buttons',viewport:{width:390,height:844,coarse:true} });
   assert.deepEqual(phone,{compact:true,width:366,height:400});
   const landscape = calculateLayout({ ...base,mode:'buttons',viewport:{width:844,height:390,coarse:false} }); assert.equal(landscape.compact,true);
+  const stick = calculateLayout({ ...base,mode:'joystick',viewport:{width:390,height:844,coarse:true} }); assert.equal(stick.compact,true);
 });
 
 test('layout refresh does not fail unchanged geometry and disconnects its observer', () => {
@@ -156,7 +160,7 @@ test('DIP: controller works with injected ports and completely detaches on destr
   const session=new GameSession(new Maze()), actions=new GameActions(session), f=inputFixture();
   const controls=new InputModes({strategies:new Map([['mouse',f.mouse],['buttons',f.buttons]]),initialMode:'buttons'});
   const renders=[], clips=[];let loop;
-  const ui={};for(const name of ['startButton','startTrigger','retryButton','modeMouse','modeButtons','overviewToggle','soundToggle'])ui[name]=new EventTarget();
+  const ui={};for(const name of ['startButton','startTrigger','retryButton','modeMouse','modeButtons','modeJoystick','overviewToggle','soundToggle'])ui[name]=new EventTarget();
   Object.assign(ui,{render:(_s,e,mode)=>renders.push([e,mode]),placeMarkers:()=>{},renderSound:()=>{},renderClock:()=>{}});
   const sounds={enabled:true,play:c=>clips.push(c),toggle(){this.enabled=!this.enabled;return this.enabled;}};
   const view={placePlayer:()=>{},draw:()=>{},renderer:{setAnimationLoop:fn=>loop=fn}};

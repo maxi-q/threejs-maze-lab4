@@ -11,6 +11,11 @@ export class GameActions {
   retry() { return this.session.retry(); }
   fail(reason) { return this.session.fail(reason); }
   moveTo(point) { return this.session.move(point); }
+  moveBy(offset) {
+    if (!this.isPlaying || !offset || !Number.isFinite(offset.x) || !Number.isFinite(offset.y)) return;
+    const position = this.session.position;
+    this.moveTo({ x: position.x + offset.x, y: position.y + offset.y });
+  }
   step(direction) {
     if (!this.isPlaying || !direction || !Number.isInteger(direction.x) || !Number.isInteger(direction.y)) return;
     if (Math.abs(direction.x) + Math.abs(direction.y) !== 1) return;

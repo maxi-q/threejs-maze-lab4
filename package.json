@@ -9,7 +9,7 @@
     "dev": "node server.mjs",
     "phone": "node server.mjs --lan --open",
     "build": "node tools/build.mjs",
-    "test": "node --test"
+    "test": "node --test tests/architecture.test.mjs tests/game.test.mjs tests/joystick.test.mjs"
   },
   "engines": { "node": ">=18" }
 }
